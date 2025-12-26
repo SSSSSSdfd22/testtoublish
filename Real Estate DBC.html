@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- CUSTOMIZE: Title, Name, and Favicon -->
+    <title>Alex Rivera - Digital Business Card</title>
+    <link rel="shortcut icon" type="image/png" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiv6K_Msn8mYm26VTwZ5VuGjRrgbUfF-JUT8cDDdeRIBOMu5QUNLo5dIOsRKlzMiOzS6rbv-YXRPu4DQsaWIoqiuiNaxJKGZ8ctcc6oP8GiSyJ8V0FdVJnUMGyKJ8WR441ES7RFwaKFQyM6kG17WXTc83gPMCS8ckJ-CJoiElbnpA8G_w/s1600/Untitled%20design.png" />
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet" />
+
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        /* =================================================================
+           1. GLOBAL STYLES & RESET
+        ================================================================= */
+        :root {
+            --bg-color: #f4f4f4;
+            --card-color: #ffffff;
+            --text-color: #555555;
+            --heading-color: #1a2d46; /* Deep Navy Blue */
+            --accent-color-1: #c5b358; /* Gold/Tan Accent */
+            --accent-color-2: #1a2d46; /* Using heading color for primary actions */
+            --shadow-light: rgba(255, 255, 255, 0.9);
+            --shadow-dark: rgba(209, 217, 227, 0.7); /* Softer shadow */
+            --border-radius: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            opacity: 0;
+            transition: opacity 0.5s;
+            
+        }
+
+        body.loaded {
+            opacity: 1;
+        }
+        
+        .bg-image-placeholder, 
+        .qr-placeholder, 
+        .person-image-placeholder, 
+        .image-placeholder, 
+        .portrait-card img, 
+        .scan-me-card-content img {
+            object-fit: cover;
+        }
+        
+        /* =================================================================
+           2. PRELOADER
+        ================================================================= */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--bg-color);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s 2.8s ease-out, visibility 0.8s 2.8s;
+        }
+
+        #preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .preloader-text {
+            text-align: center;
+        }
+
+        .preloader-text h1 {
+            color: var(--heading-color);
+            font-size: 2.5rem;
+            font-weight: 700;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: .15em solid var(--accent-color-1);
+            margin: 0 auto;
+            letter-spacing: .1rem;
+            animation: typing 2.5s steps(30, end), blink-caret .75s step-end infinite;
+        }
+
+        .preloader-text p {
+            color: var(--text-color);
+            font-size: 1.2rem;
+            margin-top: 8px;
+            opacity: 0;
+            animation: fadeIn 1s 2s forwards;
+        }
+
+        @keyframes typing { from { width: 0; } to { width: 100%; } }
+        @keyframes blink-caret { from, to { border-color: transparent; } 50% { border-color: var(--accent-color-1); } }
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* =================================================================
+           3. HEADER & NAVIGATION
+        ================================================================= */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 40px;
+        }
+
+        .nav-frame {
+            position: relative;
+            display: flex;
+            padding: 20px; 
+            border-radius: 50px;
+            box-shadow: 
+                inset 5px 5px 10px var(--shadow-dark), 
+                inset -5px -5px 10px var(--shadow-light);
+        }
+
+        #nav-lens {
+            position: absolute;
+            top: 10px;
+            height: calc(100% - 20px);
+            background-color: var(--card-color);
+            border-radius: 50px;
+            box-shadow: 
+                5px 5px 10px var(--shadow-dark), 
+                -5px -5px 10px var(--shadow-light);
+            transition: 
+                left 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55), 
+                width 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 1;
+        }
+
+        nav a {
+            position: relative;
+            text-decoration: none;
+            color: var(--text-color);
+            margin: 0;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: color 0.3s ease;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        nav a.active {
+            color: var(--accent-color-2);
+        }
+
+        .social-links a {
+            color: var(--text-color);
+            font-size: 1.3rem;
+            margin-left: 18px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            text-decoration: none;
+            box-shadow: 
+                5px 5px 10px var(--shadow-dark), 
+                -5px -5px 10px var(--shadow-light);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--accent-color-2);
+            box-shadow: 
+                inset 3px 3px 6px var(--shadow-dark), 
+                inset -3px -3px 6px var(--shadow-light);
+        }
+        
+        /* =================================================================
+           4. PAGE & CARD STRUCTURE
+        ================================================================= */
+        .page-content {
+            display: none;
+            animation: pageFadeIn 0.6s ease;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        #home.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+        }
+
+        @keyframes pageFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--card-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 
+                10px 10px 20px var(--shadow-dark), 
+                -10px -10px 20px var(--shadow-light);
+            margin-bottom: 30px;
+        }
+
+        .card h2 {
+            color: var(--heading-color);
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        
+        /* =================================================================
+           5. BUSINESS CARD STYLES
+        ================================================================= */
+        .business-card-container {
+            width: 500px;
+            height: 300px;
+            perspective: 1500px;
+            transition: all 0.4s ease;
+        }
+
+        .business-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .business-card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: var(--card-color);
+            border-radius: var(--border-radius);
+            box-shadow: 
+                10px 10px 20px var(--shadow-dark), 
+                -10px -10px 20px var(--shadow-light);
+            display: flex;
+            align-items: center;
+        }
+
+        .card-front {
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-front .bg-image-placeholder {
+            width: 100%;
+            height: 100%;
+        }
+
+        .card-front .qr-placeholder {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: #fff;
+            padding: 5px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            top: 20px;
+            right: 20px;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            padding: 25px;
+            gap: 30px;
+        }
+
+        .back-left {
+            flex-shrink: 0;
+            width: 40%;
+            height: 80%;
+        }
+
+        .person-image-placeholder {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 3 / 4;
+            border-radius: 30px;
+            border: 4px solid var(--bg-color);
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        .back-right {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 8px;
+            gap: 10px;
+        }
+
+        .back-right h3 {
+            color: var(--heading-color);
+            font-size: 1.8rem;
+            margin: 0;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .back-right .title {
+            color: var(--accent-color-1);
+            font-weight: 600;
+            margin: 8px 0 25px 0;
+            font-size: 1rem;
+            text-align: center;
+        }
+        
+        .details-lens {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 15px;
+            border-radius: 50px;
+            box-shadow: 
+                inset 4px 4px 8px var(--shadow-dark), 
+                inset -4px -4px 8px var(--shadow-light);
+        }
+
+        .details-lens a {
+            position: relative;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            text-decoration: none;
+            box-shadow: 
+                4px 4px 8px var(--shadow-dark), 
+                -4px -4px 8px var(--shadow-light);
+            transition: all 0.3s ease;
+        }
+
+        .details-lens a:hover {
+            color: var(--accent-color-2);
+            box-shadow: 
+                inset 2px 2px 4px var(--shadow-dark), 
+                inset -2px -2px 4px var(--shadow-light);
+        }
+        
+        .details-lens a .tooltip {
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--heading-color);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            pointer-events: none;
+        }
+
+        .details-lens a .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--heading-color) transparent transparent transparent;
+        }
+
+        .details-lens a:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* =================================================================
+           6. WORK PAGE
+        ================================================================= */
+        #work .work-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .project-card .image-placeholder {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: calc(var(--border-radius) - 10px);
+            margin-bottom: 20px;
+        }
+
+        .project-card-footer {
+            display: block;
+        }
+
+        .project-card-info h3 {
+            color: var(--heading-color);
+            margin-bottom: 5px;
+        }
+
+        .project-card-info p {
+            font-size: 0.9rem;
+            color: var(--accent-color-1);
+            font-weight: 600;
+        }
+        
+        .btn-show-more {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            color: var(--text-color);
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 
+                5px 5px 10px var(--shadow-dark), 
+                -5px -5px 10px var(--shadow-light);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            min-width: 125px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-show-more:hover {
+            color: var(--accent-color-2);
+            box-shadow: 
+                inset 3px 3px 6px var(--shadow-dark), 
+                inset -3px -3px 6px var(--shadow-light);
+        }
+        
+        .project-description {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, margin-top 0.5s ease-out;
+        }
+
+        .project-description p {
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: calc(var(--border-radius) - 5px);
+            box-shadow: 
+                inset 3px 3px 6px var(--shadow-dark), 
+                inset -3px -3px 6px var(--shadow-light);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .project-card.expanded .project-description {
+            max-height: 500px;
+            margin-top: 20px;
+        }
+        
+        /* =================================================================
+           7. ABOUT PAGE
+        ================================================================= */
+        #about .about-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        #about .about-grid > .card {
+            margin-bottom: 0;
+        }
+        
+        .about-me-card {
+            grid-column: 1 / 2;
+            grid-row: 1 / 2;
+        }
+        
+        .about-me-card p {
+            line-height: 1.7;
+        }
+        
+        .portrait-card {
+            grid-column: 2 / 3;
+            grid-row: 1 / 2;
+            padding: 15px !important;
+        }
+        
+        .portrait-card img {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: var(--border-radius);
+        }
+
+        .scan-me-card {
+            grid-column: 1 / 2;
+            grid-row: 2 / 3;
+        }
+        
+        .experience-card {
+            grid-column: 1 / 2;
+            grid-row: 3 / 4;
+        }
+
+        .scan-me-card-content {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .scan-me-card-content img {
+            width: 150px;
+            height: 150px;
+            border-radius: 10px;
+        }
+        
+        .scan-me-card-content p {
+            line-height: 1.6;
+        }
+        
+        .experience-list .job {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(163, 177, 198, 0.3);
+        }
+        
+        .experience-list .job:last-child {
+            border-bottom: none;
+        }
+        
+        .job-title {
+            font-weight: 600;
+            color: var(--heading-color);
+        }
+        
+        .job-company {
+            font-size: 0.9rem;
+        }
+        
+        .job-year {
+            font-weight: 600;
+            color: var(--accent-color-1);
+        }
+
+        .contact-card {
+            grid-column: 2 / 3;
+            grid-row: 2 / 3;
+        }
+
+        .contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .contact-list a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-radius: 15px;
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            box-shadow: 
+                5px 5px 10px var(--shadow-dark), 
+                -5px -5px 10px var(--shadow-light);
+            transition: all 0.3s ease;
+        }
+
+        .contact-list a:hover {
+            color: var(--accent-color-2);
+            box-shadow: 
+                inset 3px 3px 6px var(--shadow-dark), 
+                inset -3px -3px 6px var(--shadow-light);
+        }
+
+        .contact-list a i {
+            width: 25px;
+            margin-right: 15px;
+            color: var(--accent-color-1);
+            font-size: 1.1rem;
+        }
+
+        /* =================================================================
+           8. FLOATING ACTION BUTTON
+        ================================================================= */
+        .floating-action-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            /* --- V4 CHANGE: Replaced fixed width with padding --- */
+            /* width: 150px; (Removed) */
+            padding: 0 25px; /* Added horizontal padding */
+            height: 45px;
+            background: linear-gradient(145deg, #1a2d46, #2c4a70);
+            border-radius: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 10px 20px rgba(26, 45, 70, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            white-space: nowrap; /* Prevents text from wrapping */
+        }
+
+        .floating-action-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(26, 45, 70, 0.5);
+        }
+        
+        /* =================================================================
+           9. RESPONSIVENESS
+        ================================================================= */
+        @media (min-width: 992px) {
+            .business-card-container {
+                width: 700px;
+                height: 420px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            #about .about-grid {
+                grid-template-columns: 1fr;
+            }
+            .about-me-card, .portrait-card, .contact-card, .scan-me-card, .experience-card {
+                grid-column: auto;
+                grid-row: auto;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            .social-links {
+                justify-content: center;
+                margin-left: -20px;  
+            }
+            #home.active {
+                min-height: 50vh;
+            }
+            .business-card-container {
+                width: 80vw;
+                max-width: 300px;
+                height: 420px;
+                margin-bottom: 100px;
+            }
+          
+            .card-front .qr-placeholder {
+              width: 35%;
+              height: auto;
+            }
+          
+            .card-back {
+                flex-direction: column;
+                justify-content: center;
+                gap: 15px;
+                text-align: center;
+            }
+            .back-left {
+                width: 100%;
+                height: auto;
+            }
+            .back-right {
+                width: 100%;
+                padding: 0;
+                gap: 4px;
+            }
+            .person-image-placeholder {
+                width: 80%;
+                margin: 0 auto;
+                height: auto;
+                aspect-ratio: 1 / 1;
+                transform: translateY(5px);
+            }
+            .back-right h3 {
+                font-size: 1.5rem;
+            }
+            .back-right .title {
+                font-size: 1rem;
+                margin-bottom: 15px;
+            }
+            .scan-me-card-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-frame {
+                display: block;
+            }
+            nav a {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+            .social-links {
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================= PRELOADER ======================== -->
+    <div id="preloader">
+        <div class="preloader-text">
+            <!-- CUSTOMIZE: Name and Title -->
+            <h1>Alex Rivera</h1>
+            <p>Luxury Real Estate Agent</p>
+        </div>
+    </div>
+
+    <!-- ======================= MAIN CONTAINER ===================== -->
+    <div class="main-container">
+
+        <!-- ======================= HEADER ========================= -->
+        <header>
+            <div class="nav-frame" id="nav-frame">
+                <div id="nav-lens"></div>
+                <nav>
+                    <a data-target="#home" class="nav-link active">Home</a>
+                    <a data-target="#work" class="nav-link">Listings</a>
+                    <a data-target="#about" class="nav-link">About</a>
+                </nav>
+            </div>
+            <div class="social-links">
+                <!-- CUSTOMIZE: Your social media links -->
+                <a href="#" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="#" target="_blank"><i class="fas fa-link"></i></a> <!-- Zillow, etc. -->
+            </div>
+        </header>
+
+        <!-- ======================= MAIN CONTENT ===================== -->
+        <main>
+
+            <!-- === HOME PAGE === -->
+            <section id="home" class="page-content active">
+                <div class="business-card-container">
+                    <div class="business-card" id="businessCard">
+                        
+                        <!-- Card Front -->
+                        <div class="card-face card-front">
+                            <img src="https://images.unsplash.com/photo-1582407947304-fd86f028f716?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" class="bg-image-placeholder" alt="Luxury home background" />
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://example-realty.com" class="qr-placeholder" alt="QR Code" />
+                        </div>
+
+                        <!-- Card Back -->
+                        <div class="card-face card-back">
+                            <div class="back-left">
+                                <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" class="person-image-placeholder" alt="Alex Rivera" />
+                            </div>
+                            <div class="back-right">
+                                <!-- CUSTOMIZE: Details -->
+                                <h3>Alex Rivera</h3>
+                                <p class="title">Luxury Real Estate Agent</p>
+                                <div class="details-lens">
+                                    <a href="tel:+15551234567"><i class="fas fa-phone"></i><span class="tooltip">+1 555 123 4567</span></a>
+                                    <a href="mailto:alex.rivera@realty.com"><i class="fas fa-envelope"></i><span class="tooltip">alex.rivera@realty.com</span></a>
+                                    <a href="https://example-realty.com" target="_blank"><i class="fas fa-globe"></i><span class="tooltip">example-realty.com</span></a>
+                                    <a href="https://www.google.com/maps/search/?api=1&query=Beverly+Hills+CA" target="_blank"><i class="fas fa-map-marker-alt"></i><span class="tooltip">Beverly Hills, CA</span></a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- === WORK PAGE (LISTINGS) === -->
+            <section id="work" class="page-content">
+                <h2 style="text-align: center; margin-bottom: 40px;">Featured Properties</h2>
+                <div class="work-grid">
+                    
+                    <!-- Property 1 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="The Hillcrest Estate" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>The Hillcrest Estate</h3>
+                                <p>BEVERLY HILLS, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>An exquisite modern villa offering 5 bedrooms, panoramic city views, and an infinity pool. This property epitomizes luxury living with state-of-the-art amenities and unparalleled design.</p>
+                        </div>
+                    </div>
+
+                    <!-- Property 2 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="Oceanview Contemporary" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>Oceanview Contemporary</h3>
+                                <p>MALIBU, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>This stunning contemporary home boasts floor-to-ceiling windows with breathtaking ocean views. Features include a gourmet kitchen, a private home theater, and direct beach access.</p>
+                        </div>
+                    </div>
+                  
+                    <!-- Property 3 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1605146769289-440113cc3d00?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="Downtown Luxury Loft" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>Downtown Luxury Loft</h3>
+                                <p>LOS ANGELES, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>A chic industrial loft in the heart of the city. Featuring exposed brick, high ceilings, and a spacious open-concept layout perfect for entertaining. Includes access to a rooftop lounge and fitness center.</p>
+                        </div>
+                    </div>
+
+                  
+                    <!-- Property 1 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="The Hillcrest Estate" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>The Hillcrest Estate</h3>
+                                <p>BEVERLY HILLS, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>An exquisite modern villa offering 5 bedrooms, panoramic city views, and an infinity pool. This property epitomizes luxury living with state-of-the-art amenities and unparalleled design.</p>
+                        </div>
+                    </div>
+
+                    <!-- Property 2 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="Oceanview Contemporary" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>Oceanview Contemporary</h3>
+                                <p>MALIBU, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>This stunning contemporary home boasts floor-to-ceiling windows with breathtaking ocean views. Features include a gourmet kitchen, a private home theater, and direct beach access.</p>
+                        </div>
+                    </div>
+                  
+                    <!-- Property 3 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1605146769289-440113cc3d00?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="Downtown Luxury Loft" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>Downtown Luxury Loft</h3>
+                                <p>LOS ANGELES, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>A chic industrial loft in the heart of the city. Featuring exposed brick, high ceilings, and a spacious open-concept layout perfect for entertaining. Includes access to a rooftop lounge and fitness center.</p>
+                        </div>
+                    </div>
+
+                    <!-- Property 1 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="The Hillcrest Estate" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>The Hillcrest Estate</h3>
+                                <p>BEVERLY HILLS, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>An exquisite modern villa offering 5 bedrooms, panoramic city views, and an infinity pool. This property epitomizes luxury living with state-of-the-art amenities and unparalleled design.</p>
+                        </div>
+                    </div>
+
+                    <!-- Property 2 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="Oceanview Contemporary" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>Oceanview Contemporary</h3>
+                                <p>MALIBU, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>This stunning contemporary home boasts floor-to-ceiling windows with breathtaking ocean views. Features include a gourmet kitchen, a private home theater, and direct beach access.</p>
+                        </div>
+                    </div>
+                  
+                    <!-- Property 3 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1605146769289-440113cc3d00?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="Downtown Luxury Loft" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>Downtown Luxury Loft</h3>
+                                <p>LOS ANGELES, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>A chic industrial loft in the heart of the city. Featuring exposed brick, high ceilings, and a spacious open-concept layout perfect for entertaining. Includes access to a rooftop lounge and fitness center.</p>
+                        </div>
+                    </div>
+
+                    <!-- Property 1 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="The Hillcrest Estate" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>The Hillcrest Estate</h3>
+                                <p>BEVERLY HILLS, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>An exquisite modern villa offering 5 bedrooms, panoramic city views, and an infinity pool. This property epitomizes luxury living with state-of-the-art amenities and unparalleled design.</p>
+                        </div>
+                    </div>
+
+                    <!-- Property 2 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="Oceanview Contemporary" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>Oceanview Contemporary</h3>
+                                <p>MALIBU, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>This stunning contemporary home boasts floor-to-ceiling windows with breathtaking ocean views. Features include a gourmet kitchen, a private home theater, and direct beach access.</p>
+                        </div>
+                    </div>
+                  
+                    <!-- Property 3 -->
+                    <div class="project-card card">
+                        <img src="https://images.unsplash.com/photo-1605146769289-440113cc3d00?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="Downtown Luxury Loft" class="image-placeholder" />
+                        <div class="project-card-footer">
+                            <div class="project-card-info">
+                                <h3>Downtown Luxury Loft</h3>
+                                <p>LOS ANGELES, CA</p>
+                            </div>
+                            <button class="btn-show-more">SHOW MORE</button>
+                        </div>
+                        <div class="project-description">
+                            <p>A chic industrial loft in the heart of the city. Featuring exposed brick, high ceilings, and a spacious open-concept layout perfect for entertaining. Includes access to a rooftop lounge and fitness center.</p>
+                        </div>
+                    </div>
+
+                  
+                  
+                </div>
+            </section>
+            
+            <!-- === ABOUT PAGE === -->
+            <section id="about" class="page-content">
+                 <div class="about-grid">
+                    
+                    <!-- About Me -->
+                    <div class="about-me-card card">
+                        <h2>About Me</h2>
+                        <p>As a dedicated real estate professional in Beverly Hills, I bring a wealth of market knowledge and a passion for architecture to every client relationship.<br/><br/>My goal is to make the buying or selling process seamless and rewarding. I specialize in luxury residential properties and am committed to providing exceptional service and achieving outstanding results for my clients.</p>
+                    </div>
+
+                    <!-- Portrait -->
+                    <div class="portrait-card card">
+                        <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb" alt="Alex Rivera Portrait" />
+                    </div>
+                    
+                    <!-- Contact -->
+                    <div class="contact-card card">
+                        <h2>Contact Me</h2>
+                        <div class="contact-list">
+                            <!-- CUSTOMIZE: Details -->
+                            <a href="tel:+15551234567"><i class="fas fa-phone"></i><span>+1 555 123 4567</span></a>
+                            <a href="mailto:alex.rivera@realty.com"><i class="fas fa-envelope"></i><span>alex.rivera@realty.com</span></a>
+                            <a href="https://example-realty.com" target="_blank"><i class="fas fa-globe"></i><span>example-realty.com</span></a>
+                            <a href="https://www.google.com/maps/search/?api=1&query=Beverly+Hills+CA" target="_blank"><i class="fas fa-map-marker-alt"></i><span>Beverly Hills, CA</span></a>
+                        </div>
+                    </div>
+                    
+                    <!-- Scan Me -->
+                    <div class="scan-me-card card">
+                        <h2>Scan Me</h2>
+                        <div class="scan-me-card-content">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://example-realty.com" alt="Contact QR Code" />
+                            <p>Scan the code to visit my website and view all my current listings. <br><br><b>Let's find your dream home!</b></p>
+                        </div>
+                    </div>
+
+                    <!-- Experience -->
+                    <div class="experience-card card">
+                        <h2>Experience</h2>
+                        <div class="experience-list">
+                            <div class="job">
+                                <div>
+                                    <div class="job-title">Lead Real Estate Agent</div>
+                                    <div class="job-company">Prestige Realty Group</div>
+                                </div>
+                                <div class="job-year">2020 - Present</div>
+                            </div>
+                            <div class="job">
+                                <div>
+                                    <div class="job-title">Real Estate Agent</div>
+                                    <div class="job-company">Sunset Properties</div>
+                                </div>
+                                <div class="job-year">2017 - 2020</div>
+                            </div>
+                            <div class="job">
+                                <div>
+                                    <div class="job-title">Associate Agent</div>
+                                    <div class="job-company">Sunset Properties</div>
+                                </div>
+                                <div class="job-year">2015 - 2017</div>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ======================= FLOATING BUTTON ==================== -->
+    <a href="mailto:alex.rivera@realty.com" class="floating-action-button">Schedule a Viewing</a>
+
+    <!-- ======================= JAVASCRIPT ======================= -->
+    <script>
+    //<![CDATA[
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- 1. INITIALIZATION & LENS POSITIONING ---
+        const setLensPosition = (element) => {
+            const navLens = document.getElementById('nav-lens');
+            if (!element || !navLens) return;
+            const elementRect = element.getBoundingClientRect();
+            const parentRect = navLens.parentElement.getBoundingClientRect();
+            navLens.style.left = `${elementRect.left - parentRect.left}px`;
+            navLens.style.width = `${elementRect.width}px`;
+        };
+
+        const setActiveLink = (link) => {
+            document.querySelectorAll('nav a.nav-link').forEach(navLink => navLink.classList.remove('active'));
+            link.classList.add('active');
+            setLensPosition(link);
+        };
+        
+        // --- 2. PRELOADER LOGIC ---
+        const preloader = document.getElementById('preloader');
+        if (preloader) {
+            setTimeout(() => {
+                preloader.classList.add('hidden');
+                document.body.classList.add('loaded');
+                const initialActiveLink = document.querySelector('nav a.nav-link.active');
+                setLensPosition(initialActiveLink);
+            }, 100); 
+        }
+
+        // --- 3. BUSINESS CARD LOGIC ---
+        const businessCard = document.getElementById('businessCard');
+        if (businessCard) { 
+            businessCard.addEventListener('click', (event) => {
+                if (event.target.closest('.details-lens a') === null) {
+                    businessCard.classList.toggle('flipped');
+                }
+            });
+        }
+        
+        // --- 4. WORK PAGE ACCORDION ---
+        document.querySelectorAll('.btn-show-more').forEach(button => {
+            button.addEventListener('click', () => {
+                const projectCard = button.closest('.project-card');
+                projectCard.classList.toggle('expanded');
+                button.textContent = projectCard.classList.contains('expanded') ? 'SHOW LESS' : 'SHOW MORE';
+            });
+        });
+        
+        // --- 5. PAGE NAVIGATION LOGIC ---
+        const navLinks = document.querySelectorAll('nav a.nav-link');
+        const pages = document.querySelectorAll('.page-content');
+        const navFrame = document.getElementById('nav-frame');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (event) => {
+                event.preventDefault(); 
+                const targetId = link.getAttribute('data-target');
+                const targetPage = document.querySelector(targetId);
+                pages.forEach(page => page.classList.remove('active'));
+                if(targetPage) { 
+                    targetPage.classList.add('active'); 
+                }
+                setActiveLink(link);
+            });
+            link.addEventListener('mouseenter', () => setLensPosition(link));
+        });
+
+        if(navFrame) {
+            navFrame.addEventListener('mouseleave', () => {
+                const activeLink = document.querySelector('nav a.nav-link.active');
+                setLensPosition(activeLink);
+            });
+        }
+        
+        // --- 6. SOURCE CODE PROTECTION ---
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F12' || e.keyCode === 123) { 
+                e.preventDefault(); 
+            }
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'I' || e.key === 'i')) { 
+                e.preventDefault(); 
+            }
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'U' || e.key === 'u')) { 
+                e.preventDefault(); 
+            }
+        });
+        
+        // --- 7. RESIZE LISTENER ---
+        window.addEventListener('resize', () => {
+             const activeLink = document.querySelector('nav a.nav-link.active');
+             setLensPosition(activeLink);
+        });
+    });
+    //]]>
+    </script>
+</body>
+</html>
